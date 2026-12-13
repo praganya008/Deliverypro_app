@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeliveryPro — Food Delivery &amp; Logistics Management Platform</title>
+  <meta name="description" content="Food delivery and logistics management platform for orders, restaurants, delivery partners, live route tracking, payments, and analytics." />
+  <meta property="og:title" content="DeliveryPro — Food Delivery & Logistics Management Platform" />
+  <meta property="og:description" content="Manage food delivery operations, live order tracking, route optimization, payments, and analytics in one dashboard." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Typography: Plus Jakarta Sans, DM Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- ======================================================================
+       MODULE K: Login & Registration Interface (Simulated Role-Based Auth)
+       ====================================================================== -->
+  <section id="auth-screen" class="auth-screen hidden" aria-label="Authentication">
+    <div class="auth-card">
+      <div class="auth-side">
+        <div class="brand-mark">
+          <span class="brand-icon"><i class="fa-solid fa-motorcycle"></i></span>
+          <span>DeliveryPro</span>
+        </div>
+        <div>
+          <h1 class="section-title">Logistics &amp; Food Delivery Command Center</h1>
+          <p class="section-subtitle" style="margin-top:8px;">
+            Connect customers, restaurant kitchens, delivery partners, and operations managers in a unified workspace.
+          </p>
+        </div>
+
+        <div class="auth-notice">
+          <i class="fa-solid fa-circle-info"></i>
+          <strong>Simulated Authentication:</strong> Accounts and sessions are stored locally in browser LocalStorage for demonstration only and are not secure production authentication.
+        </div>
+
+        <div>
+          <p class="form-label" style="margin-bottom:8px;">Quick Demo Sign-In (4 Roles)</p>
+          <div class="demo-accounts-list" id="demo-accounts-list">
+            <button type="button" class="demo-account-btn" data-demo-role="Admin">
+              <div>
+                <div class="user-session-name">Aarav Mehta · Admin</div>
+                <div class="user-session-role">admin@deliverypro.in · Full platform access</div>
+              </div>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <button type="button" class="demo-account-btn" data-demo-role="Restaurant">
+              <div>
+                <div class="user-session-name">Spice Garden Kitchen · Restaurant</div>
+                <div class="user-session-role">kitchen@spicegarden.in · Kitchen &amp; menu ops</div>
+              </div>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <button type="button" class="demo-account-btn" data-demo-role="Delivery Partner">
+              <div>
+                <div class="user-session-name">Rajesh Kumar · Delivery Partner</div>
+                <div class="user-session-role">rajesh@deliverypro.in · Dispatch &amp; routes</div>
+              </div>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <button type="button" class="demo-account-btn" data-demo-role="Customer">
+              <div>
+                <div class="user-session-name">Ananya Sharma · Customer</div>
+                <div class="user-session-role">ananya@example.in · Orders &amp; tracking</div>
+              </div>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-form-panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+          <div class="segmented-tabs" role="tablist">
+            <button type="button" class="seg-tab active" id="auth-tab-login" data-auth-tab="login">Sign In</button>
+            <button type="button" class="seg-tab" id="auth-tab-register" data-auth-tab="register">Register</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="auth-back-demo-btn">
+            <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" novalidate>
+          <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="form-group">
+              <label class="form-label" for="login-email">Email Address</label>
+              <input class="input-field" type="email" id="login-email" placeholder="admin@deliverypro.in" required />
+              <span class="form-error" id="err-login-email"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="login-password">Password</label>
+              <input class="input-field" type="password" id="login-password" placeholder="Enter password (min 4 chars)" required />
+              <span class="form-error" id="err-login-password"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="login-role">Role</label>
+              <select class="select-field" id="login-role">
+                <option value="Admin">Admin</option>
+                <option value="Restaurant">Restaurant</option>
+                <option value="Delivery Partner">Delivery Partner</option>
+                <option value="Customer">Customer</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:16px;">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In to Workspace
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="hidden" novalidate>
+          <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="form-group">
+              <label class="form-label" for="reg-name">Full Name / Business Name</label>
+              <input class="input-field" type="text" id="reg-name" placeholder="e.g. Priya Iyer" required />
+              <span class="form-error" id="err-reg-name"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-email">Email Address</label>
+              <input class="input-field" type="email" id="reg-email" placeholder="name@domain.in" required />
+              <span class="form-error" id="err-reg-email"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-role">Select Role</label>
+              <select class="select-field" id="reg-role">
+                <option value="Customer">Customer</option>
+                <option value="Restaurant">Restaurant</option>
+                <option value="Delivery Partner">Delivery Partner</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-password">Password</label>
+              <input class="input-field" type="password" id="reg-password" placeholder="Minimum 6 characters" required />
+              <span class="form-error" id="err-reg-password"></span>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:16px;">
+            <i class="fa-solid fa-user-plus"></i> Create Simulated Account
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       MAIN APPLICATION SHELL
+       ====================================================================== -->
+  <div id="app-shell" class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand-mark" data-nav="dashboard">
+          <span class="brand-icon"><i class="fa-solid fa-motorcycle"></i></span>
+          <span>DeliveryPro</span>
+        </a>
+        <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <span class="nav-group-label">Overview</span>
+        <button type="button" class="nav-item active" data-nav="dashboard" data-roles="Admin,Restaurant,Delivery Partner,Customer">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <span class="nav-group-label">Operations</span>
+        <button type="button" class="nav-item" data-nav="orders" data-roles="Admin,Restaurant,Delivery Partner,Customer">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span>Orders</span>
+          <span class="nav-count" id="nav-count-orders">0</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="restaurants" data-roles="Admin,Restaurant,Customer">
+          <i class="fa-solid fa-store"></i>
+          <span>Restaurants</span>
+          <span class="nav-count" id="nav-count-restaurants">0</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="partners" data-roles="Admin,Delivery Partner">
+          <i class="fa-solid fa-helmet-safety"></i>
+          <span>Delivery Partners</span>
+          <span class="nav-count" id="nav-count-partners">0</span>
+        </button>
+
+        <span class="nav-group-label">Logistics</span>
+        <button type="button" class="nav-item" data-nav="tracking" data-roles="Admin,Restaurant,Delivery Partner,Customer">
+          <i class="fa-solid fa-location-crosshairs"></i>
+          <span>Live Tracking</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="routes" data-roles="Admin,Delivery Partner">
+          <i class="fa-solid fa-route"></i>
+          <span>Route Optimization</span>
+        </button>
+
+        <span class="nav-group-label">Finance &amp; Growth</span>
+        <button type="button" class="nav-item" data-nav="payments" data-roles="Admin,Customer">
+          <i class="fa-solid fa-indian-rupee-sign"></i>
+          <span>Payments</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="customers" data-roles="Admin">
+          <i class="fa-solid fa-users"></i>
+          <span>Customers</span>
+          <span class="nav-count" id="nav-count-customers">0</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="reviews" data-roles="Admin,Restaurant,Delivery Partner,Customer">
+          <i class="fa-solid fa-star"></i>
+          <span>Reviews &amp; Ratings</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="reports" data-roles="Admin,Restaurant">
+          <i class="fa-solid fa-file-csv"></i>
+          <span>Reports &amp; Analytics</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-session-card">
+          <div class="user-avatar" id="session-avatar">AM</div>
+          <div class="user-session-meta">
+            <div class="user-session-name" id="session-name">Aarav Mehta</div>
+            <div class="user-session-role" id="session-role">Admin</div>
+          </div>
+        </div>
+        <div class="sidebar-actions-row">
+          <button type="button" class="btn btn-secondary btn-sm" id="open-auth-btn" style="flex:1;">
+            <i class="fa-solid fa-repeat"></i> Switch Role
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="reset-data-btn" title="Reset Demo Data">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-workspace">
+      <!-- Top Bar (Clean 3-Zone Header) -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="hamburger-btn" id="hamburger-btn" aria-label="Open navigation">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="breadcrumb-trail">
+            <span class="breadcrumb-root">DeliveryPro</span>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span class="breadcrumb-current" id="topbar-page-title">Dashboard</span>
+          </div>
+        </div>
+
+        <div class="topbar-search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="search" id="global-search-input" class="topbar-search-input" placeholder="Search orders, restaurants, customers..." aria-label="Global search" />
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <i class="fa-solid fa-moon" id="theme-toggle-icon"></i>
+          </button>
+          <button type="button" class="icon-btn" id="notifications-btn" aria-label="Open notifications" title="Notifications">
+            <i class="fa-solid fa-bell"></i>
+            <span class="notif-count-badge hidden" id="notif-unread-count">0</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="topbar-new-order-btn">
+            <i class="fa-solid fa-plus"></i> New Order
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Viewport -->
+      <main class="content-viewport">
+        <!-- ================================================================
+             MODULE A: Admin Dashboard
+             ================================================================ -->
+        <section id="section-dashboard" class="module-section active">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title" id="dashboard-heading">Operations Overview</h1>
+              <p class="section-subtitle" id="dashboard-subheading">Real-time summary of orders, revenue, restaurant activity, and rider dispatch.</p>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-secondary" id="dash-export-btn">
+                <i class="fa-solid fa-download"></i> Export CSV
+              </button>
+              <button type="button" class="btn btn-primary" id="dash-add-order-btn">
+                <i class="fa-solid fa-plus"></i> Create Order
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="dashboard-kpis">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Orders</span>
+                <span class="kpi-icon"><i class="fa-solid fa-bag-shopping"></i></span>
+              </div>
+              <div class="kpi-value" id="kpi-total-orders">0</div>
+              <div class="kpi-meta" id="kpi-orders-meta">0 delivered</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Revenue</span>
+                <span class="kpi-icon"><i class="fa-solid fa-indian-rupee-sign"></i></span>
+              </div>
+              <div class="kpi-value" id="kpi-total-revenue">₹0</div>
+              <div class="kpi-meta" id="kpi-revenue-meta">Avg order ₹0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Active Deliveries</span>
+                <span class="kpi-icon"><i class="fa-solid fa-truck-fast"></i></span>
+              </div>
+              <div class="kpi-value" id="kpi-active-deliveries">0</div>
+              <div class="kpi-meta" id="kpi-active-meta">0 out for delivery</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Registered Customers</span>
+                <span class="kpi-icon"><i class="fa-solid fa-users"></i></span>
+              </div>
+              <div class="kpi-value" id="kpi-total-customers">0</div>
+              <div class="kpi-meta" id="kpi-customers-meta">Across Indian metros</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Available Partners</span>
+                <span class="kpi-icon"><i class="fa-solid fa-helmet-safety"></i></span>
+              </div>
+              <div class="kpi-value" id="kpi-available-partners">0</div>
+              <div class="kpi-meta" id="kpi-partners-meta">0 total fleet</div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="surface-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Revenue &amp; Order Analytics</h2>
+                  <p class="card-subtitle">Daily order revenue (₹) and order count</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-revenue-trend"></canvas>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Order Status Breakdown</h2>
+                  <p class="card-subtitle">Current pipeline distribution</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-order-status"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-grid-equal" style="margin-bottom:22px;">
+            <div class="surface-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Delivery Partner Performance</h2>
+                  <p class="card-subtitle">Completed deliveries &amp; active ratings by partner</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-delivery-perf"></canvas>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Orders</h2>
+                  <p class="card-subtitle">Latest activity across kitchens</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-nav-jump="orders">
+                  View All <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Order ID</th>
+                      <th>Customer</th>
+                      <th>Restaurant</th>
+                      <th class="text-right">Amount</th>
+                      <th>Status</th>
+                      <th class="text-right">Track</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-orders-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODULE B: Order Management
+             ================================================================ -->
+        <section id="section-orders" class="module-section">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Order Management</h1>
+              <p class="section-subtitle">Create, update, assign riders, and monitor order status changes across all restaurants.</p>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-secondary" id="orders-export-csv-btn">
+                <i class="fa-solid fa-file-export"></i> Export Orders CSV
+              </button>
+              <button type="button" class="btn btn-primary" id="orders-add-btn">
+                <i class="fa-solid fa-plus"></i> Add Order
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="toolbar">
+              <div class="segmented-tabs" id="order-status-tabs">
+                <button type="button" class="seg-tab active" data-order-filter="All">All</button>
+                <button type="button" class="seg-tab" data-order-filter="Pending">Pending</button>
+                <button type="button" class="seg-tab" data-order-filter="Preparing">Preparing</button>
+                <button type="button" class="seg-tab" data-order-filter="Out for Delivery">Out for Delivery</button>
+                <button type="button" class="seg-tab" data-order-filter="Delivered">Delivered</button>
+                <button type="button" class="seg-tab" data-order-filter="Cancelled">Cancelled</button>
+              </div>
+              <div class="toolbar-group">
+                <input type="search" id="order-search-input" class="input-field" placeholder="Search ID, customer, restaurant..." />
+                <select id="order-sort-select" class="select-field" aria-label="Sort orders">
+                  <option value="date-desc">Newest First</option>
+                  <option value="date-asc">Oldest First</option>
+                  <option value="amount-desc">Amount: High to Low</option>
+                  <option value="amount-asc">Amount: Low to High</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Restaurant</th>
+                    <th class="text-right">Amount</th>
+                    <th>Date</th>
+                    <th>Payment</th>
+                    <th>Delivery Partner</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-tbody"></tbody>
+              </table>
+            </div>
+            <div id="orders-empty" class="empty-state hidden">
+              <i class="fa-solid fa-bag-shopping"></i>
+              <p>No orders match your current filter.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODULE C: Restaurant Management
+             ================================================================ -->
+        <section id="section-restaurants" class="module-section">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Restaurant Management</h1>
+              <p class="section-subtitle">Manage partner kitchens, cuisines, contact info, ratings, and live open/closed availability.</p>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-primary" id="restaurants-add-btn">
+                <i class="fa-solid fa-plus"></i> Add Restaurant
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="segmented-tabs" id="restaurant-filter-tabs">
+              <button type="button" class="seg-tab active" data-rest-filter="All">All Restaurants</button>
+              <button type="button" class="seg-tab" data-rest-filter="Open">Open Now</button>
+              <button type="button" class="seg-tab" data-rest-filter="Closed">Closed</button>
+            </div>
+            <div class="toolbar-group">
+              <input type="search" id="restaurant-search-input" class="input-field" placeholder="Search restaurant, cuisine, city..." />
+            </div>
+          </div>
+
+          <div class="cards-grid" id="restaurants-grid"></div>
+          <div id="restaurants-empty" class="empty-state hidden">
+            <i class="fa-solid fa-store"></i>
+            <p>No restaurants found matching your criteria.</p>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODULE D: Delivery Partner Management
+             ================================================================ -->
+        <section id="section-partners" class="module-section">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Delivery Partner Management</h1>
+              <p class="section-subtitle">Manage fleet riders, vehicle types, availability statuses, and direct order assignments.</p>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-primary" id="partners-add-btn">
+                <i class="fa-solid fa-plus"></i> Add Delivery Partner
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="segmented-tabs" id="partner-filter-tabs">
+              <button type="button" class="seg-tab active" data-partner-filter="All">All Partners</button>
+              <button type="button" class="seg-tab" data-partner-filter="Available">Available</button>
+              <button type="button" class="seg-tab" data-partner-filter="On Delivery">On Delivery</button>
+              <button type="button" class="seg-tab" data-partner-filter="Break">Break</button>
+              <button type="button" class="seg-tab" data-partner-filter="Offline">Offline</button>
+            </div>
+            <div class="toolbar-group">
+              <input type="search" id="partner-search-input" class="input-field" placeholder="Search name, phone, vehicle..." />
+            </div>
+          </div>
+
+          <div class="cards-grid" id="partners-grid"></div>
+          <div id="partners-empty" class="empty-state hidden">
+            <i class="fa-solid fa-helmet-safety"></i>
+            <p>No delivery partners found matching your filter.</p>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODULE E: Live Order Tracking
+             ================================================================ -->
+        <section id="section-tracking" class="module-section">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Live Order Tracking</h1>
+              <p class="section-subtitle">Simulated delivery progress, status timeline, ETA, and route waypoint visualization.</p>
+            </div>
+            <div class="section-actions">
+              <select id="tracking-order-select" class="select-field" aria-label="Select order to track"></select>
+              <button type="button" class="btn btn-primary" id="tracking-advance-btn">
+                <i class="fa-solid fa-forward-step"></i> Advance Status
+              </button>
+            </div>
+          </div>
+
+          <div class="tracking-layout" id="tracking-content">
+            <div class="surface-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title" id="track-order-title">Select an Order</h2>
+                  <p class="card-subtitle" id="track-order-meta">—</p>
+                </div>
+                <span class="status-text" id="track-status-label"></span>
+              </div>
+
+              <div class="kpi-grid kpi-grid-3" style="margin-bottom:18px;">
+                <div class="kpi-card">
+                  <span class="kpi-label">Estimated Delivery</span>
+                  <span class="kpi-value" style="font-size:1.25rem;" id="track-eta-value">—</span>
+                </div>
+                <div class="kpi-card">
+                  <span class="kpi-label">Assigned Partner</span>
+                  <span class="kpi-value" style="font-size:1.05rem;" id="track-partner-name">—</span>
+                  <span class="kpi-meta" id="track-partner-meta">—</span>
+                </div>
+                <div class="kpi-card">
+                  <span class="kpi-label">Simulated Distance</span>
+                  <span class="kpi-value" style="font-size:1.25rem;" id="track-distance-value">—</span>
+                </div>
+              </div>
+
+              <h3 class="card-title" style="font-size:0.95rem;">Order Status Timeline</h3>
+              <div class="timeline-list" id="tracking-timeline"></div>
+            </div>
+
+            <div class="surface-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Simulated Route Telemetry</h2>
+                  <p class="card-subtitle" id="track-sim-location">Simulated position updates automatically with order status</p>
+                </div>
+              </div>
+
+              <div class="sim-map-frame">
+                <svg id="tracking-map-svg" class="sim-map-svg" viewBox="0 0 600 260" role="img" aria-label="Simulated order delivery route map"></svg>
+                <div style="display:flex; justify-content:space-between; font-size:0.84rem; gap:12px; flex-wrap:wrap;">
+                  <div><strong>Pickup:</strong> <span id="track-pickup-addr">—</span></div>
+                  <div><strong>Drop-off:</strong> <span id="track-drop-addr">—</span></div>
+                </div>
+                <div class="sim-disclaimer">
+                  <i class="fa-solid fa-circle-info"></i>
+                  <span>Note: Delivery location and ETA are simulated using JavaScript for demonstration (not live GPS tracking).</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODULE F: Route Optimization
+             ================================================================ -->
+        <section id="section-routes" class="module-section">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Route Optimization</h1>
+              <p class="section-subtitle">Plan pickup-to-delivery routes, compare simulated distances, and reduce estimated delivery duration.</p>
+            </div>
+          </div>
+
+          <div class="tracking-layout">
+            <div class="surface-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Route Planner</h2>
+                  <p class="card-subtitle">Load from an active order or choose custom pickup and drop zones</p>
+                </div>
+              </div>
+
+              <form id="route-planner-form" novalidate>
+                <div class="form-grid">
+                  <div class="form-group full">
+                    <label class="form-label" for="route-order-preset">Load Active Order (Optional)</label>
+                    <select id="route-order-preset" class="select-field"></select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="route-pickup">Pickup Hub / Restaurant Zone</label>
+                    <select id="route-pickup" class="select-field">
+                      <option value="Indiranagar, Bengaluru">Indiranagar, Bengaluru</option>
+                      <option value="Koramangala, Bengaluru">Koramangala, Bengaluru</option>
+                      <option value="Bandra West, Mumbai">Bandra West, Mumbai</option>
+                      <option value="Connaught Place, Delhi">Connaught Place, Delhi</option>
+                      <option value="Banjara Hills, Hyderabad">Banjara Hills, Hyderabad</option>
+                      <option value="T. Nagar, Chennai">T. Nagar, Chennai</option>
+                      <option value="Koregaon Park, Pune">Koregaon Park, Pune</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="route-drop">Delivery Destination Zone</label>
+                    <select id="route-drop" class="select-field">
+                      <option value="HSR Layout, Bengaluru">HSR Layout, Bengaluru</option>
+                      <option value="Whitefield, Bengaluru">Whitefield, Bengaluru</option>
+                      <option value="Andheri West, Mumbai">Andheri West, Mumbai</option>
+                      <option value="Hauz Khas, Delhi">Hauz Khas, Delhi</option>
+                      <option value="Jubilee Hills, Hyderabad">Jubilee Hills, Hyderabad</option>
+                      <option value="Adyar, Chennai">Adyar, Chennai</option>
+                      <option value="Viman Nagar, Pune">Viman Nagar, Pune</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="route-vehicle">Vehicle Type</label>
+                    <select id="route-vehicle" class="select-field">
+                      <option value="EV Scooter">EV Scooter</option>
+                      <option value="Motorcycle">Motorcycle</option>
+                      <option value="Scooter">Scooter</option>
+                      <option value="Bicycle">Bicycle</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="route-traffic">Traffic Condition</label>
+                    <select id="route-traffic" class="select-field">
+                      <option value="Light">Light Traffic</option>
+                      <option value="Moderate" selected>Moderate Traffic</option>
+                      <option value="Peak">Peak Hour Congestion</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Calculate Optimal Route
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="route-apply-btn">
+                    <i class="fa-solid fa-check"></i> Apply Route to Order
+                  </button>
+                </div>
+              </form>
+
+              <div class="route-comparison-grid" id="route-comparison">
+                <div class="route-option-box">
+                  <div class="kpi-label">Standard Direct Path</div>
+                  <div class="kpi-value" style="font-size:1.3rem; margin:6px 0;" id="route-std-dist">7.8 km</div>
+                  <div class="kpi-meta" id="route-std-eta">Est. Duration: 28 mins</div>
+                </div>
+                <div class="route-option-box recommended">
+                  <div class="kpi-label" style="color:var(--primary-hover);">Optimized Arterial Path</div>
+                  <div class="kpi-value" style="font-size:1.3rem; margin:6px 0;" id="route-opt-dist">6.2 km</div>
+                  <div class="kpi-meta" id="route-opt-eta">Est. Duration: 19 mins · Saves 9 mins</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Simulated Route Comparison</h2>
+                  <p class="card-subtitle" id="route-visual-subtitle">Comparing standard road path vs optimized bypass</p>
+                </div>
+              </div>
+              <div class="sim-map-frame">
+                <svg id="route-svg" class="sim-map-svg" viewBox="0 0 600 260" role="img" aria-label="Simulated route optimization comparison"></svg>
+                <div id="route-steps-list" style="display:flex; flex-direction:column; gap:6px; font-size:0.86rem;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODULE G: Payment Management
+             ================================================================ -->
+        <section id="section-payments" class="module-section">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Payment Management</h1>
+              <p class="section-subtitle">Track UPI, card, wallet, net banking, and COD settlements with simulated status updates and refunds.</p>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-secondary" id="payments-export-csv-btn">
+                <i class="fa-solid fa-file-export"></i> Export Payments CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-4">
+            <div class="kpi-card">
+              <span class="kpi-label">Total Settled</span>
+              <span class="kpi-value" id="pay-kpi-settled">₹0</span>
+              <span class="kpi-meta" id="pay-kpi-settled-count">0 transactions</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Pending / COD</span>
+              <span class="kpi-value" id="pay-kpi-pending">₹0</span>
+              <span class="kpi-meta" id="pay-kpi-pending-count">0 awaiting settlement</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Refunded</span>
+              <span class="kpi-value" id="pay-kpi-refunded">₹0</span>
+              <span class="kpi-meta" id="pay-kpi-refunded-count">0 refunds processed</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Success Rate</span>
+              <span class="kpi-value" id="pay-kpi-rate">0%</span>
+              <span class="kpi-meta">Across all payment methods</span>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <select id="payment-method-filter" class="select-field" aria-label="Filter by payment method">
+                  <option value="All">All Methods</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Credit Card">Credit Card</option>
+                  <option value="Cash on Delivery">Cash on Delivery</option>
+                  <option value="Net Banking">Net Banking</option>
+                  <option value="Mobile Wallet">Mobile Wallet</option>
+                </select>
+                <select id="payment-status-filter" class="select-field" aria-label="Filter by payment status">
+                  <option value="All">All Statuses</option>
+                  <option value="Paid">Paid</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Failed">Failed</option>
+                  <option value="Refunded">Refunded</option>
+                </select>
+              </div>
+              <div class="toolbar-group">
+                <input type="search" id="payment-search-input" class="input-field" placeholder="Search Payment ID, Order ID, UPI..." />
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Payment ID</th>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Method</th>
+                    <th>Reference</th>
+                    <th class="text-right">Amount</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="payments-tbody"></tbody>
+              </table>
+            </div>
+            <div id="payments-empty" class="empty-state hidden">
+              <i class="fa-solid fa-indian-rupee-sign"></i>
+              <p>No payment transactions match your filters.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODULE H: Customer Management
+             ================================================================ -->
+        <section id="section-customers" class="module-section">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Customer Management</h1>
+              <p class="section-subtitle">Manage registered customers, delivery addresses, contact details, and full order histories.</p>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-primary" id="customers-add-btn">
+                <i class="fa-solid fa-user-plus"></i> Add Customer
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <input type="search" id="customer-search-input" class="input-field" placeholder="Search name, email, phone, address..." style="min-width:280px;" />
+              </div>
+              <div class="toolbar-group">
+                <select id="customer-sort-select" class="select-field" aria-label="Sort customers">
+                  <option value="name-asc">Name (A-Z)</option>
+                  <option value="orders-desc">Most Orders</option>
+                  <option value="spend-desc">Highest Spend</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Delivery Address</th>
+                    <th class="text-right">Orders</th>
+                    <th class="text-right">Total Spent</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-tbody"></tbody>
+              </table>
+            </div>
+            <div id="customers-empty" class="empty-state hidden">
+              <i class="fa-solid fa-users"></i>
+              <p>No customers found matching your search.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODULE I: Reviews & Ratings
+             ================================================================ -->
+        <section id="section-reviews" class="module-section">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Reviews &amp; Ratings</h1>
+              <p class="section-subtitle">Customer ratings and feedback for partner restaurants and delivery fleet riders.</p>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-primary" id="reviews-add-btn">
+                <i class="fa-solid fa-star"></i> Add Review
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-3">
+            <div class="kpi-card">
+              <span class="kpi-label">Avg Restaurant Rating</span>
+              <span class="kpi-value" id="rev-kpi-rest">0.0 ★</span>
+              <span class="kpi-meta" id="rev-kpi-rest-count">Across 0 restaurants</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Avg Partner Rating</span>
+              <span class="kpi-value" id="rev-kpi-partner">0.0 ★</span>
+              <span class="kpi-meta" id="rev-kpi-partner-count">Across 0 partners</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Total Customer Reviews</span>
+              <span class="kpi-value" id="rev-kpi-total">0</span>
+              <span class="kpi-meta">Verified local feedback</span>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="segmented-tabs" id="review-filter-tabs">
+              <button type="button" class="seg-tab active" data-rev-filter="All">All Reviews</button>
+              <button type="button" class="seg-tab" data-rev-filter="Restaurant">Restaurants</button>
+              <button type="button" class="seg-tab" data-rev-filter="Delivery Partner">Delivery Partners</button>
+            </div>
+            <div class="toolbar-group">
+              <input type="search" id="review-search-input" class="input-field" placeholder="Search reviewer, target, comment..." />
+            </div>
+          </div>
+
+          <div class="cards-grid" id="reviews-grid"></div>
+          <div id="reviews-empty" class="empty-state hidden">
+            <i class="fa-solid fa-star"></i>
+            <p>No reviews match your filter.</p>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             MODULE J: Reports & Analytics
+             ================================================================ -->
+        <section id="section-reports" class="module-section">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Reports &amp; Analytics</h1>
+              <p class="section-subtitle">Analyze revenue, order fulfillment, restaurant sales, and rider efficiency with one-click CSV export.</p>
+            </div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-secondary" id="rep-export-revenue-btn">
+                <i class="fa-solid fa-file-csv"></i> Revenue CSV
+              </button>
+              <button type="button" class="btn btn-secondary" id="rep-export-restaurants-btn">
+                <i class="fa-solid fa-file-csv"></i> Restaurant CSV
+              </button>
+              <button type="button" class="btn btn-primary" id="rep-export-partners-btn">
+                <i class="fa-solid fa-file-csv"></i> Delivery CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="charts-grid-equal">
+            <div class="surface-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Revenue by Restaurant (₹)</h2>
+                  <p class="card-subtitle">Non-cancelled order totals per kitchen</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-report-restaurants"></canvas>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Payment Method Breakdown</h2>
+                  <p class="card-subtitle">Revenue share by UPI, Card, COD, Net Banking &amp; Wallet</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-report-payments"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-grid-equal">
+            <div class="surface-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Restaurant Performance Report</h2>
+                  <p class="card-subtitle">Orders, gross revenue, and ratings</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Restaurant</th>
+                      <th>City</th>
+                      <th class="text-right">Orders</th>
+                      <th class="text-right">Revenue</th>
+                      <th class="text-right">Rating</th>
+                    </tr>
+                  </thead>
+                  <tbody id="report-restaurants-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="surface-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Delivery Performance Report</h2>
+                  <p class="card-subtitle">Completed deliveries, active load, and rider rating</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Partner</th>
+                      <th>Vehicle</th>
+                      <th class="text-right">Assigned</th>
+                      <th class="text-right">Delivered</th>
+                      <th class="text-right">Rating</th>
+                    </tr>
+                  </thead>
+                  <tbody id="report-partners-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       NOTIFICATIONS DRAWER
+       ====================================================================== -->
+  <div id="notifications-drawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Notifications">
+    <div class="notif-drawer">
+      <div class="notif-header">
+        <div>
+          <h2 class="card-title">Notifications</h2>
+          <p class="card-subtitle">Order updates &amp; system activity</p>
+        </div>
+        <button type="button" class="row-btn" id="close-notif-btn" aria-label="Close notifications">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div style="padding:10px 16px; border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; gap:8px;">
+        <button type="button" class="btn btn-ghost btn-sm" id="mark-all-read-btn">Mark all read</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="clear-notifs-btn">Clear all</button>
+      </div>
+      <div class="notif-list" id="notif-list"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       REUSABLE CRUD FORM MODAL
+       ====================================================================== -->
+  <div id="form-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="form-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="card-title" id="form-modal-title">Modal Title</h2>
+        <button type="button" class="row-btn" id="close-form-modal-btn" aria-label="Close dialog">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="dynamic-modal-form" novalidate>
+        <div class="modal-body" id="form-modal-body"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancel-form-modal-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submit-form-modal-btn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       CUSTOMER ORDER HISTORY MODAL
+       ====================================================================== -->
+  <div id="history-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+    <div class="modal-panel modal-lg">
+      <div class="modal-header">
+        <h2 class="card-title" id="history-modal-title">Customer Order History</h2>
+        <button type="button" class="row-btn" id="close-history-modal-btn" aria-label="Close order history">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="history-modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="done-history-modal-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       CONFIRMATION DIALOG MODAL
+       ====================================================================== -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-panel modal-sm">
+      <div class="modal-header">
+        <h2 class="card-title" id="confirm-modal-title">Confirm Action</h2>
+        <button type="button" class="row-btn" id="close-confirm-modal-btn" aria-label="Close confirmation">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" style="color:var(--text-secondary);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancel-confirm-btn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="accept-confirm-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Application Script (Vanilla ES Module) -->
+  <script type="module" src="./script.js"></script>
+</body>
+</html>
